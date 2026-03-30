@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giỏ hàng</title>
+    <link th:href="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8f9fa; }
+        .navbar { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important; }
+        .navbar-brand { font-weight: 700; }
+        .cart-container { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.08); padding: 28px; }
+        .product-thumb { width: 70px; height: 50px; object-fit: cover; border-radius: 8px; }
+        .qty-input { width: 70px; text-align: center; }
+        .total-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white; padding: 24px; }
+        .total-amount { font-size: 1.8rem; font-weight: 700; }
+        .btn-checkout { background: white; color: #764ba2; font-weight: 700; border: none; }
+        .btn-checkout:hover { background: #f0e8ff; color: #764ba2; }
+        h2 { font-weight: 700; }
+        .table th { background: #f8f9fa; font-weight: 600; }
+        .empty-cart { text-align: center; padding: 60px 0; }
+        .cart-badge { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/products}">
+            <i class="bi bi-shop me-2"></i>Shop
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link text-white" th:href="@{/products}">
+                <i class="bi bi-grid me-1"></i>Sản phẩm
+            </a>
+            <a class="btn btn-outline-light position-relative" th:href="@{/cart}">
+                <i class="bi bi-cart3"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-badge"
+                      th:text="${cartItemCount}" th:if="${cartItemCount > 0}">0</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mb-5">
+    <h2 class="mb-4"><i class="bi bi-cart3 me-2 text-primary"></i>Giỏ hàng của bạn</h2>
+
+    <!-- Câu 6: Hiển thị giỏ hàng -->
+    <div th:if="${not #lists.isEmpty(cart)}">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="cart-container">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Tên</th>
+                            <th>Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cart}">
+                            <!-- Ảnh sản phẩm -->
+                            <td>
+                                <img th:if="${item.productImage != null and !item.productImage.isEmpty()}"
+                                     th:src="@{/images/{img}(img=${item.productImage})}"
+                                     class="product-thumb" alt="Product">
+                                <img th:if="${item.productImage == null or item.productImage.isEmpty()}"
+                                     src="https://placehold.co/70x50?text=No+Image"
+                                     class="product-thumb" alt="No Image">
+                            </td>
+                            <!-- Tên -->
+                            <td>
+                                <span class="fw-semibold" th:text="${item.productName}">Tên SP</span>
+                            </td>
+                            <!-- Giá -->
+                            <td>
+                                <span class="text-primary fw-semibold"
+                                      th:text="${#numbers.formatInteger(item.price, 3, 'COMMA') + ' đ'}">0 đ</span>
+                            </td>
+                            <!-- Số lượng -->
+                            <td>
+                                <form th:action="@{/cart/update/{id}(id=${item.productId})}" method="post" class="d-flex align-items-center gap-1">
+                                    <input type="number" class="form-control qty-input" name="quantity"
+                                           th:value="${item.quantity}" min="1" max="99">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <!-- Thành tiền -->
+                            <td>
+                                <span class="fw-bold text-success"
+                                      th:text="${#numbers.formatInteger(item.totalPrice, 3, 'COMMA') + ' đ'}">0 đ</span>
+                            </td>
+                            <!-- Xóa -->
+                            <td>
+                                <a th:href="@{/cart/remove/{id}(id=${item.productId})}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa sản phẩm này?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tổng tiền + Checkout -->
+            <div class="col-lg-4">
+                <div class="total-box">
+                    <h5 class="mb-3"><i class="bi bi-receipt me-2"></i>Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Số lượng sản phẩm:</span>
+                        <strong th:text="${cartItemCount}">0</strong>
+                    </div>
+                    <hr class="border-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fs-5">Tổng tiền:</span>
+                        <span class="total-amount" th:text="${#numbers.formatInteger(totalAmount, 3, 'COMMA') + ' đ'}">0 đ</span>
+                    </div>
+                    <a th:href="@{/cart/checkout}" class="btn btn-checkout btn-lg w-100">
+                        <i class="bi bi-credit-card me-2"></i>Đặt hàng
+                    </a>
+                    <a th:href="@{/products}" class="btn btn-outline-light w-100 mt-2">
+                        <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giỏ hàng trống -->
+    <div th:if="${#lists.isEmpty(cart)}" class="empty-cart">
+        <i class="bi bi-cart-x" style="font-size: 5rem; color: #ccc;"></i>
+        <h4 class="text-muted mt-3">Giỏ hàng đang trống</h4>
+        <p class="text-muted">Hãy thêm sản phẩm vào giỏ hàng của bạn!</p>
+        <a th:href="@{/products}" class="btn btn-primary btn-lg mt-2">
+            <i class="bi bi-shop me-2"></i>Mua sắm ngay
+        </a>
+    </div>
+</div>
+
+<script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
