@@ -33,6 +33,13 @@
             <a class="btn btn-outline-light" th:href="@{/cart}">
                 <i class="bi bi-cart3"></i>
             </a>
+            <!-- Nút đăng xuất -->
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </button>
+            </form>
         </div>
     </div>
 </nav>

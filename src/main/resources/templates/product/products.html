@@ -41,6 +41,13 @@
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-badge"
                       th:text="${cartItemCount}" th:if="${cartItemCount > 0}">0</span>
             </a>
+            <!-- Nút đăng xuất -->
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </button>
+            </form>
         </div>
     </div>
 </nav>
